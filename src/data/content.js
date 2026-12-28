@@ -58,7 +58,7 @@ export const skills = {
 export const achievements = [
   ['100+', 'LeetCode problems', 'Data structures and algorithms problems solved.'],
   ['1st yr', 'Academic Excellence Award', 'Recognised for academic performance, CSE, GHRCEMN (2023–24).'],
-  ['Winner', 'Brand Forge UI Design Contest', 'Creativity Club, second year. Designed a user-centric interface.'],
+  ['Winner', 'Brand Forge UI Design Contest', 'Designed a user-centric interface.'],
 ];
 
 export const certifications = [
