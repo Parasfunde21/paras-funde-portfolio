@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 // WebGL particle ring and floating screens, driven by scroll position.
 function startStory() {
 const $=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const aborter=new AbortController(),signal=aborter.signal;let raf=0;
+const aborter=new AbortController(),signal=aborter.signal;let raf=0,last=0;
 // scroll story: WebGL particle iris and glass screens
 const cv=document.getElementById('ring'),story=document.querySelector('.story'),stage=document.querySelector('.stage'),panels=$('.panel'),chaps=$('.chap'),hint=document.querySelector('.hint'),head=document.querySelector('header');
 // ring keyframes: x, y, radius, condensed
@@ -59,7 +59,7 @@ void main(){float k=a.w,s=a.z;vec2 p;float size,al;vec3 rgb;
 quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);buf=gl.createBuffer();
 }
 function build(){
-  const n=small?18000:48000,d=new Float32Array(n*4),R=Math.random,TAU=6.28318;
+  const n=small?8000:20000,d=new Float32Array(n*4),R=Math.random,TAU=6.28318;
   for(let i=0;i<n;i++){const q=i/n;let a=R()*TAU,r,k;
     if(q<.46){k=0;const spoke=Math.floor(R()*360);a=(spoke+(R()-.5)*.25)/360*TAU;r=.43+Math.pow(R(),.8)*(.3+.07*Math.sin(spoke*12.7))}
     else if(q<.90){k=1;const clump=Math.sin(a*23)*.035+Math.sin(a*57)*.028+Math.sin(a*9)*.03;r=.76+clump+(R()+R()+R()-1.5)*.15+(R()<.05?R()*.22:0)}
@@ -69,7 +69,7 @@ function build(){
     d.set([a,r,R(),k],i*4)}
   count=n;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
 }
-function size(){W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,1.75);const was=small;small=W<=900;cv.width=W*dpr;cv.height=H*dpr;if(gl){gl.viewport(0,0,cv.width,cv.height);if(was!==small||!count)build()}}
+function size(){W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,1.25);const was=small;small=W<=900;cv.width=W*dpr;cv.height=H*dpr;if(gl){gl.viewport(0,0,cv.width,cv.height);if(was!==small||!count)build()}}
 size();addEventListener('resize',size,{signal});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{signal});
 const mix=(a,b,k)=>a+(b-a)*k;
@@ -82,7 +82,8 @@ function draw(p,buffer,n,cx,cy,base,tight,time){
 function frame(ms){
   const box=story.getBoundingClientRect(),span=box.height-innerHeight;
   const goal=still||span<=0?0:Math.min(Math.max(-box.top/span,0),1)*3;
-  t+=(goal-t)*.085;
+  const dt=last?Math.min(ms-last,100):16;last=ms;
+  t+=(goal-t)*(1-Math.exp(-dt/70));
   head.classList.toggle('solid',scrollY>30);
   if(box.bottom>0){
     const i=Math.min(Math.floor(t),2),f=t-i,k=f*f*(3-2*f),set=small?RM:R;
@@ -95,7 +96,7 @@ function frame(ms){
         const s=sc*Math.min(W/(small?520:1300),1.3)*(small?1:1),bob=Math.sin(time*.9+n*1.7)*9,depth=1+n*.25;
         p.style.transform=`translate3d(${W*px+mx*26/depth}px,${H*py+bob+my*26/depth}px,0) scale(${s}) rotateY(${ry+mx*10}deg) rotateZ(${rz}deg)`;
         p.style.opacity=op;p.style.zIndex=Math.round(sc*100)});
-      chaps.forEach((c,n)=>{const d=t-n,o=Math.min(Math.max(1.7-Math.abs(d)*3,0),1);c.style.opacity=o;c.style.visibility=o>.02?'visible':'hidden';c.style.transform=`translateY(${-d*90}px)`;c.style.filter=o<.99?`blur(${(1-o)*8}px)`:''});
+      chaps.forEach((c,n)=>{const d=t-n,o=Math.min(Math.max(1.7-Math.abs(d)*3,0),1);c.style.opacity=o;c.style.visibility=o>.02?'visible':'hidden';c.style.transform=`translateY(${-d*90}px)`});
       hint.style.opacity=t<.2?1:0;
     }
   }

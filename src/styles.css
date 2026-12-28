@@ -20,7 +20,7 @@ header ul a:hover{background:#ffffff14;color:var(--fg)}
 .btn{display:inline-block;padding:13px 28px;border-radius:99px;border:1px solid var(--line);background:#0b1020aa;color:var(--fg);text-decoration:none;font:500 .98rem Geist,system-ui,sans-serif;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s}
 .btn.w{background:#fff;color:#05070d}
 .btn:hover{transform:translateY(-3px);box-shadow:0 12px 34px #7cc8ff40}
-.story{height:400vh;position:relative}
+.story{height:300vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(60% 75% at 68% 48%,#153a63 0,transparent 70%),radial-gradient(55% 60% at 30% 25%,#18264a 0,transparent 70%),var(--bg)}
 #ring{position:absolute;inset:0;width:100%;height:100%}
 .panels{position:absolute;inset:0;perspective:1300px;pointer-events:none}
@@ -95,3 +95,6 @@ header ul{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}
 .story{height:auto}.stage{position:relative;height:auto;padding-block:100px 40px}.chap{position:relative;inset:auto;visibility:visible;opacity:1;margin:0 0 70px;padding-inline:max(16px,5.5vw)}.panels,.hint{display:none}#ring{opacity:.35}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+
+/* dim the animation behind story text */
+.chap::before{content:"";position:absolute;inset:-22% -28%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#030711eb,#030711b8 60%,#03071100)}
