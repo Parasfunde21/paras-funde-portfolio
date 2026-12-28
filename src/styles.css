@@ -98,3 +98,5 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* dim the animation behind story text */
 .chap::before{content:"";position:absolute;inset:-22% -28%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#030711eb,#030711b8 60%,#03071100)}
+/* lighter effects on phones */
+@media (max-width:900px){.panel::after{display:none}header.solid{backdrop-filter:none;background:#040915f2}}

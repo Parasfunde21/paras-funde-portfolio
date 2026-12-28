@@ -16,7 +16,7 @@ const P=[
  [[.47,.4,.7,6,-6,1],[.24,.33,.62,20,-4,1],[.33,.36,.5,14,0,.8],[.66,.39,.55,-8,2,.85],[.80,.38,.66,-14,6,1],[.87,.37,.55,-18,4,.8]],
  [[.62,.34,.35,-20,0,.3],[.68,.4,.35,-20,0,.3],[.28,.5,1.6,16,-2,1],[.56,.4,.35,-20,0,.3],[.73,.46,.35,-20,0,.3],[.8,.5,.35,-20,0,.3]],
  [[.6,.47,.1,0,0,0],[.6,.47,.1,60,30,0],[.6,.47,.1,-60,-20,0],[.6,.47,.1,0,90,0],[.6,.47,.1,40,-60,0],[.6,.47,.1,-30,50,0]]];
-let W,H,small,count=0,dpr=1,t=0,mx=0,my=0,px0=-999,py0=-999;
+let drawn=0,W,H,small,count=0,dpr=1,t=0,mx=0,my=0,px0=-999,py0=-999;
 const gl=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:still});
 const U=`precision highp float;uniform vec2 res,c,mo;uniform float base,tight,time,dpr;`;
 function prog(v,f){const p=gl.createProgram();for(const[type,src]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.linkProgram(p);return p}
@@ -59,7 +59,7 @@ void main(){float k=a.w,s=a.z;vec2 p;float size,al;vec3 rgb;
 quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);buf=gl.createBuffer();
 }
 function build(){
-  const n=small?8000:20000,d=new Float32Array(n*4),R=Math.random,TAU=6.28318;
+  const n=small?3000:20000,d=new Float32Array(n*4),R=Math.random,TAU=6.28318;
   for(let i=0;i<n;i++){const q=i/n;let a=R()*TAU,r,k;
     if(q<.46){k=0;const spoke=Math.floor(R()*360);a=(spoke+(R()-.5)*.25)/360*TAU;r=.43+Math.pow(R(),.8)*(.3+.07*Math.sin(spoke*12.7))}
     else if(q<.90){k=1;const clump=Math.sin(a*23)*.035+Math.sin(a*57)*.028+Math.sin(a*9)*.03;r=.76+clump+(R()+R()+R()-1.5)*.15+(R()<.05?R()*.22:0)}
@@ -69,7 +69,7 @@ function build(){
     d.set([a,r,R(),k],i*4)}
   count=n;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
 }
-function size(){W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,1.25);const was=small;small=W<=900;cv.width=W*dpr;cv.height=H*dpr;if(gl){gl.viewport(0,0,cv.width,cv.height);if(was!==small||!count)build()}}
+function size(){W=cv.clientWidth;H=cv.clientHeight;const was=small;small=W<=900;dpr=small?.75:Math.min(devicePixelRatio||1,1.25);if(count&&cv.width===Math.round(W*dpr)&&cv.height===Math.round(H*dpr))return;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(gl){gl.viewport(0,0,cv.width,cv.height);if(was!==small||!count)build()}}
 size();addEventListener('resize',size,{signal});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{signal});
 const mix=(a,b,k)=>a+(b-a)*k;
@@ -89,7 +89,7 @@ function frame(ms){
     const i=Math.min(Math.floor(t),2),f=t-i,k=f*f*(3-2*f),set=small?RM:R;
     const [x,y,rad,tight]=set[i].map((v,n)=>mix(v,set[i+1][n],k));
     const cx=W*x+mx*30,cy=H*y+my*30,base=rad*Math.min(W*(small?1.05:1),H*1.25),time=still?4:ms/1000;
-    if(gl){gl.disable(gl.BLEND);draw(sky,quad,3,cx,cy,base,tight,time);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);draw(pts,buf,count,cx,cy,base,tight,time)}
+    if(gl&&(!small||ms-drawn>=32)){drawn=ms;gl.disable(gl.BLEND);draw(sky,quad,3,cx,cy,base,tight,time);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);draw(pts,buf,count,cx,cy,base,tight,time)}
     if(!still){
       panels.forEach((p,n)=>{const A=P[i][n],B=P[i+1][n];let [px,py,sc,ry,rz,op]=A.map((v,j)=>mix(v,B[j],k));
         if(small){const w1=Math.max(0,1-Math.abs(t-1)),low=.02+py*.36;py=.04+py*.55;py+=(low-py)*w1;px=.5+(px-.55)*.9+w1*.24;sc*=1-.2*w1;if(i===2&&k>.5&&n===2){px=.5;py=.26}}

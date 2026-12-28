@@ -8,7 +8,7 @@ export default function useReveal() {
       if (!e.isIntersecting) return;
       io.unobserve(e.target);
       e.target.animate(
-        [{ opacity: 0, transform: 'translateY(60px) scale(.97)', filter: 'blur(10px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+        [{ opacity: 0, transform: 'translateY(60px) scale(.97)' }, { opacity: 1, transform: 'none' }],
         { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)' },
       );
     }), { threshold: 0.08 });
